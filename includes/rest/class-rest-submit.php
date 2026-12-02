@@ -1,0 +1,102 @@
+<?php
+/**
+ * REST route: submit.
+ *
+ * @package Formwright
+ */
+
+namespace Formwright;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Class Rest_Submit
+ *
+ * POST formwright/v1/submit (C-3.4). Public; guarded by the Gate (Rest_Public) and the pipeline (Submission).
+ * Accepts JSON or a form-encoded body:
+ *
+ *   { _fw_form, _fw_source, _fw_token, _fw_hp, _fw_t, _fw_v, fw: { name: value | [values] } }
+ *
+ * Answers exactly the C-3.4 shapes. "entryId" is added only for an authenticated caller who may view entries;
+ * a guest never gets it, and a spam submission is answered like a clean one. Logged-in visitors authenticate
+ * with core's cookie and the X-WP-Nonce header; core treats a request without a nonce as a guest (user 0),
+ * and rejects a stale one before this callback runs (the view module refreshes it and retries). Responses
+ * never echo what was sent.
+ */
+class Rest_Submit {
+
+	/**
+	 * Hook the route.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_action( 'rest_api_init', [ self::class, 'register' ] );
+	}
+
+	/**
+	 * Register the route.
+	 *
+	 * @return void
+	 */
+	public static function register() {
+		Rest_Public::register(
+			'/submit',
+			[
+				'methods'  => 'POST',
+				'callback' => [ self::class, 'handle' ],
+			]
+		);
+	}
+
+	/**
+	 * Handle a submission.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response
+	 */
+	public static function handle( \WP_REST_Request $request ) {
+		$params = $request->is_json_content_type() ? $request->get_json_params() : $request->get_body_params();
+		$params = is_array( $params ) ? $params : [];
+		$fw     = isset( $params['fw'] ) && is_array( $params['fw'] ) ? $params['fw'] : [];
+
+		$form_id = self::text( $params, '_fw_form' );
+		$source  = self::text( $params, '_fw_source' );
+
+		$length  = max( (int) $request->get_header( 'content_length' ), strlen( (string) $request->get_body() ) );
+		$refused = Gate::check( $form_id, $source, Gate::count_fields( $fw ), $length, $request );
+		if ( null !== $refused ) {
+			return Rest_Public::response( $refused );
+		}
+
+		$user   = get_current_user_id() > 0 ? wp_get_current_user() : null;
+		$result = Submission::handle(
+			[
+				'form_id'   => $form_id,
+				'source'    => $source,
+				'token'     => $params['_fw_token'] ?? null,
+				'hp'        => $params['_fw_hp'] ?? '',
+				't'         => $params['_fw_t'] ?? null,
+				'fw'        => $fw,
+				'page_hint' => (string) $request->get_header( 'referer' ),
+			],
+			'rest',
+			$user
+		);
+
+		return Rest_Public::response( $result, null !== $user && Access::can( 'formwright_view_entries' ) );
+	}
+
+	/**
+	 * A posted string, or an empty string.
+	 *
+	 * @param array<string, mixed> $params Parameters.
+	 * @param string               $key    Key.
+	 * @return string
+	 */
+	private static function text( array $params, $key ) {
+		return isset( $params[ $key ] ) && is_string( $params[ $key ] ) ? $params[ $key ] : '';
+	}
+}

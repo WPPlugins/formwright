@@ -1,0 +1,168 @@
+/* Forms → Entries: the list table and the single-entry screen. Logical properties keep it right in both directions. */
+
+.formwright-entries .column-starred {
+	width: 2.2em;
+	text-align: center;
+}
+
+.formwright-entries .column-starred .dashicons {
+	vertical-align: middle;
+}
+
+.formwright-entries .column-date {
+	width: 14%;
+}
+
+.formwright-entries .column-form {
+	width: 22%;
+}
+
+/* Every row of the entry box carries one dashicon, drawn like core's publish box (core only does Status). */
+#formwright-entry-box #minor-publishing .formwright-meta-status:before,
+#formwright-entry-box #minor-publishing .formwright-meta-starred:before,
+#formwright-entry-box #minor-publishing .formwright-meta-unstarred:before,
+#formwright-entry-box #minor-publishing .formwright-meta-date:before,
+#formwright-entry-box #minor-publishing .formwright-meta-form:before,
+#formwright-entry-box #minor-publishing .formwright-meta-source:before,
+#formwright-entry-box #minor-publishing .formwright-meta-user:before,
+#formwright-entry-box #minor-publishing .formwright-meta-ip:before,
+#formwright-entry-box #minor-publishing .formwright-meta-browser:before {
+	font: normal 20px/1 dashicons;
+	display: inline-block;
+	margin-inline-start: -1px;
+	padding-inline-end: 3px;
+	vertical-align: top;
+	color: #8c8f94;
+	speak: never;
+	-webkit-font-smoothing: antialiased;
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-status:before {
+	content: "\f173";
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-starred:before {
+	content: "\f155";
+	color: #dba617;
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-unstarred:before {
+	content: "\f154";
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-date:before {
+	content: "\f145";
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-form:before {
+	content: "\f175";
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-source:before {
+	content: "\f105";
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-user:before {
+	content: "\f110";
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-ip:before {
+	content: "\f230";
+}
+
+#formwright-entry-box #minor-publishing .formwright-meta-browser:before {
+	content: "\f472";
+}
+
+.formwright-star {
+	color: #dba617;
+}
+
+/* An unread entry reads bold with a coloured edge, like an unapproved comment. */
+.formwright-entries tr.unread > * {
+	background-color: #f0f6fc;
+}
+
+.formwright-entries tr.unread > :first-child {
+	box-shadow: inset 4px 0 0 #2271b1;
+}
+
+html[dir="rtl"] .formwright-entries tr.unread > :first-child {
+	box-shadow: inset -4px 0 0 #2271b1;
+}
+
+.formwright-entries .column-entry strong,
+.formwright-entries .column-entry .row-title {
+	font-weight: 400;
+}
+
+.formwright-entries tr.unread .column-entry strong,
+.formwright-entries tr.unread .column-entry .row-title {
+	font-weight: 700;
+}
+
+.formwright-entry .formwright-back {
+	margin: 0 0 12px;
+}
+
+.formwright-entry-fields th {
+	width: 22%;
+	vertical-align: top;
+}
+
+.formwright-entry-fields td {
+	overflow-wrap: anywhere;
+}
+
+.formwright-values {
+	margin: 0;
+	padding-inline-start: 1.2em;
+	list-style: disc;
+}
+
+.formwright-entry #poststuff .formwright-inline-action {
+	margin-inline-start: 6px;
+}
+
+.formwright-entry .formwright-user-agent strong {
+	display: block;
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+
+.formwright-entry #delete-action a + a {
+	margin-inline-start: 8px;
+}
+
+@media print {
+	#adminmenumain,
+	#wpadminbar,
+	#wpfooter,
+	#screen-meta,
+	#screen-meta-links,
+	.notice,
+	.formwright-back,
+	#postbox-container-1,
+	.wp-header-end {
+		display: none !important;
+	}
+
+	#wpcontent,
+	#wpfooter {
+		margin-inline-start: 0 !important;
+	}
+
+	html.wp-toolbar {
+		padding-top: 0 !important;
+	}
+
+	.formwright-entry #post-body.columns-2 #post-body-content {
+		float: none;
+		margin: 0;
+		width: auto;
+	}
+
+	.formwright-entry #post-body.columns-2 {
+		margin-inline-end: 0;
+	}
+}
